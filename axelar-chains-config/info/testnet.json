@@ -2669,7 +2669,7 @@
       "contracts": {
         "InterchainTokenService": {
           "address": "rNrjh1KGZk2jBR3wPfAQnoidtFFYQKbQn2",
-          "initialSigner": "rJJAmTa5f9rNmBtvUMmFKn2KoX2o8QhiQ9",
+          "initialSigner": "rLBWbsimFtZxQQDEuJNnceKXUfgCVjZxjb",
           "transferRate": 0,
           "tickSize": 6,
           "domain": "axelar.foundation",
@@ -2684,7 +2684,7 @@
         },
         "AxelarGateway": {
           "address": "rNrjh1KGZk2jBR3wPfAQnoidtFFYQKbQn2",
-          "initialSigner": "rJJAmTa5f9rNmBtvUMmFKn2KoX2o8QhiQ9",
+          "initialSigner": "rLBWbsimFtZxQQDEuJNnceKXUfgCVjZxjb",
           "transferRate": 0,
           "tickSize": 6,
           "domain": "axelar.foundation",
@@ -4863,8 +4863,8 @@
           "xrplTransactionFee": 5000,
           "ticketCountThreshold": 5,
           "codeId": 99,
-          "address": "axelar1k82qfzu3l6rvc7twlp9lpwsnav507czl6xyrk0xv287t4439ymvsl6n470",
-          "version": "1.4.2"
+          "address": "axelar12q9kk4ewrupky554svjxtupzgq4pcd96xnm6utyhf3pdlqz3mn8qwcek70",
+          "version": "1.4.3"
         },
         "storeCodeProposalId": "625",
         "storeCodeProposalCodeHash": "5e70d6bcbe114710dc0735e1366374eb7c00004b9a23715191834f1f3a8a0d81",
@@ -4891,8 +4891,8 @@
       "XrplGateway": {
         "xrpl": {
           "codeId": 100,
-          "address": "axelar18qltw4382s5qz0rgzfxz67mr83smk580hewlkfd33l5tmcdp8unqw35glh",
-          "version": "1.3.2"
+          "address": "axelar1cxk42ady5vs95cq0dxqtj527gdyesuecwt9lyvzah8jncjvhl2qqppxups",
+          "version": "1.3.3"
         },
         "storeCodeProposalId": "626",
         "storeCodeProposalCodeHash": "2f9dceca04c987b8fe4cb78f1f776d6f7d025cb541f4178a0ffc4054a6e79c06",
