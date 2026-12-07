@@ -27,6 +27,14 @@ runs:
         path: config-repo
         token: ${{ inputs.cicd_token }}
 
+    # Pin Python: ubuntu-latest moved to 3.14, and the config repo's locked
+    # deps (rpds-py 0.20.1) have no 3.14 wheels and fail to build from source.
+    # 3.12 is the last version the lock was known to install on.
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
     - name: Install dependencies
       shell: bash
       run: |
