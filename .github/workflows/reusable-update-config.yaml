@@ -13,6 +13,16 @@ on:
       source_repo:
         required: true
         type: string
+      # Set to false to skip this network entirely.
+      enabled:
+        required: false
+        type: boolean
+        default: true
+      # Regenerate even if `files` did not change. Only allowed on main.
+      force:
+        required: false
+        type: boolean
+        default: false
     secrets:
       SOURCE_REPO_GITHUB_TOKEN:
         required: true
@@ -27,20 +37,28 @@ permissions:
 
 jobs:
   update-config:
+    if: inputs.enabled
     env:
       GITHUB_TOKEN: ${{ secrets.SOURCE_REPO_GITHUB_TOKEN }}
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse forced runs outside main
+        if: inputs.force && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Forced config updates are only allowed from main (got ${GITHUB_REF})"
+          exit 1
+
       - uses: actions/checkout@v4
 
       - name: Get all changed ${{ inputs.network }} changed files
+        if: ${{ !inputs.force }}
         id: changed-network-files
         uses: tj-actions/changed-files@ed68ef82c095e0d48ec87eccea555d944a631a4c # v46
         with:
           files: ${{ inputs.files }}
 
       - uses: axelarnetwork/axelar-contract-deployments/.github/actions/update-config@main
-        if: steps.changed-network-files.outputs.any_changed == 'true'
+        if: inputs.force || steps.changed-network-files.outputs.any_changed == 'true'
         with:
           network: ${{ inputs.network }}
           source_repo: ${{ inputs.source_repo }}

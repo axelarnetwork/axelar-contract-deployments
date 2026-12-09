@@ -48,6 +48,7 @@ runs:
 
     - name: Create branch and generate config
       shell: bash
+      id: generate
       run: |
         cd config-repo
         poetry install --no-interaction
@@ -60,10 +61,17 @@ runs:
         echo "Generating config for $NETWORK"
         poetry run python generate.py --network "$NETWORK" gen-configs all-configs
         git add --all
+        if git diff --cached --quiet; then
+          echo "No config changes for $NETWORK, nothing to update."
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        echo "changed=true" >> "$GITHUB_OUTPUT"
         git commit -m "chore: update configs for ${{ inputs.network }} from ${{ inputs.source_repo }}"
         git push --set-upstream origin ${{ steps.branch-name.outputs.branch }}
 
     - name: Create Pull Request
+      if: steps.generate.outputs.changed == 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.cicd_token }}
@@ -93,6 +101,7 @@ runs:
         echo "PR_TITLE=$PR_TITLE" >> "$GITHUB_ENV"
 
     - name: Merge Pull Request
+      if: steps.generate.outputs.changed == 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.cicd_token }}
