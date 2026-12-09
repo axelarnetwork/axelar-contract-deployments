@@ -1,11 +1,28 @@
 name: Update config
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
+    paths:
+      - axelar-chains-config/info/mainnet.json
+      - axelar-chains-config/info/testnet.json
+      - axelar-chains-config/info/devnet-amplifier.json
+  workflow_dispatch:
+    inputs:
+      mainnet:
+        description: Regenerate mainnet config
+        type: boolean
+        default: false
+      testnet:
+        description: Regenerate testnet config
+        type: boolean
+        default: false
+      devnet-amplifier:
+        description: Regenerate devnet-amplifier config
+        type: boolean
+        default: false
 
 jobs:
   reusable-update-config:
-    if: github.event.pull_request.merged == true
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -15,8 +32,6 @@ jobs:
             files: axelar-chains-config/info/mainnet.json
           - network: testnet
             files: axelar-chains-config/info/testnet.json
-          - network: stagenet
-            files: axelar-chains-config/info/stagenet.json
           - network: devnet-amplifier
             files: axelar-chains-config/info/devnet-amplifier.json
     uses: ./.github/workflows/reusable-update-config.yaml
@@ -24,6 +39,11 @@ jobs:
       source_repo: axelar-contract-deployments
       network: ${{ matrix.network }}
       files: ${{ matrix.files }}
+      # On push, every network runs and is gated by its own changed files.
+      # On manual dispatch, only the selected networks run, regardless of changes.
+      # Accept both boolean and string 'true' (e.g. when dispatched via the API).
+      enabled: ${{ github.event_name == 'push' || inputs[matrix.network] == true || inputs[matrix.network] == 'true' }}
+      force: ${{ github.event_name == 'workflow_dispatch' }}
     secrets:
       SOURCE_REPO_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CHAINS_REPO_CICD_TOKEN: ${{ secrets.CHAINS_REPO_CICD_TOKEN }}
