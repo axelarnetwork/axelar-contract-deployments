@@ -2331,16 +2331,16 @@
           "owner": "0x6f24A47Fc8AE5441Eb47EFfC3665e70e69Ac3F05"
         },
         "InterchainTokenService": {
-          "salt": "ITS v2.1.1",
+          "salt": "ITS v2.1.2",
           "proxySalt": "ITS v1.0.0",
-          "deployer": "0x6f24A47Fc8AE5441Eb47EFfC3665e70e69Ac3F05",
+          "deployer": "0xBF6d81aDCfCa1D7Bea60E23C1da5483F84E4A668",
           "address": "0xB5FB4BE02232B1bBA4dC8f81dc24C26980dE9e3C",
           "version": "2.1.0",
-          "tokenManagerDeployer": "0x88af2704bAb572dc7339d5F8275e089677956055",
-          "interchainTokenDeployer": "0x97E812C52E5dc43e789CBfCF28823e2d6BC519E3",
-          "tokenManager": "0xF0C255159c56DADC2559295e2427240484172Aba",
-          "tokenHandler": "0x563ee90271512e7a83D0cF31c46395F27a3f489f",
-          "implementation": "0x1B13a9BaF8d3116C56CCDF3aa9049ad532a9C03d",
+          "tokenManagerDeployer": "0x066F95848615a468F48a5993C8c1658aDdF13e29",
+          "interchainTokenDeployer": "0x39d83f5E85F6497a1524Cd3C2aFA6ACbEbEc50BA",
+          "tokenManager": "0x5377226B98c4F8CA1D58F16c1051C7ce7aC5424A",
+          "tokenHandler": "0x2eF988DDE1f0c21Ee78D41A04A9a8c025293DC72",
+          "implementation": "0x8F44Cb07F8E07107CfD15501903BF682763e08d9",
           "predeployCodehash": "0x08a4a556c4db879b4f24104d13a8baf86915d58b12c81b382dfea2a82d2856cf",
           "owner": "0xb55A09E9fde39755c39EF9A7911431Ba0c96332A"
         },
