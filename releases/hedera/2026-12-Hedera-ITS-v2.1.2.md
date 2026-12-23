@@ -5,11 +5,11 @@
 | **Created By** | @dolfje <kosver@commonprefix.com> |
 | **Deployment** | TBD                               |
 
-| **Network**          | **Deployment Status** | **Date** |
-| -------------------- | --------------------- | -------- |
-| **Devnet Amplifier** | NA                    | NA       |
-| **Testnet**          | -                     | TBD      |
-| **Mainnet**          | -                     | TBD      |
+| **Network**          | **Deployment Status** | **Date**   |
+| -------------------- | --------------------- | ---------- |
+| **Devnet Amplifier** | NA                    | NA         |
+| **Testnet**          | Deployed              | 2026-12-23 |
+| **Mainnet**          | -                     | TBD        |
 
 ## Background
 
@@ -34,6 +34,14 @@ Previous release: [v2.1.1](./2025-09-Hedera-ITS-v2.1.1.md), commit `c6fda1781dfb
 
 - Check out [0d34b555ef70a6eb42379fd9d13e7177ae44d984](https://github.com/commonprefix/interchain-token-service/commit/0d34b555ef70a6eb42379fd9d13e7177ae44d984) of `commonprefix/interchain-token-service` and run `npx hardhat compile`. <!-- skip-check -->
 - Link that checkout as described in `hedera/README.md`, then run `npm i` in this repo.
+- Fund the wallets. Any wallet can deploy: it gets no rights and the ITS address doesn't change.
+
+| Network     | Deployer (`PRIVATE_KEY`)                     | Governance proposer (`MNEMONIC`)                | Expedited deposit |
+| ----------- | -------------------------------------------- | ----------------------------------------------- | ----------------- |
+| **Testnet** | `0xBF6d81aDCfCa1D7Bea60E23C1da5483F84E4A668` | `axelar1wz8vvty9g56g43yrzgapv6ue5gsm4ggrxvhww3` | 3,000 AXL         |
+| **Mainnet** | TBD                                          | `axelar1ykl3n6xjh00nyynknr4yzxvhtwwkd5vhcwrxye` | 400,000 AXL       |
+
+Set up `.env` as described in `hedera/README.md`, plus `MNEMONIC`, `ENV=<testnet|mainnet>` and `CHAINS=hedera`.
 
 ## Deployment (testnet first, then mainnet)
 
@@ -47,26 +55,51 @@ ITS is owned by `AxelarServiceGovernance`, so the upgrade goes through a governa
     ```
 
     This also deploys a new factory implementation. The factory code is unchanged, so do not upgrade the factory,
-    and keep its old `implementation` in the config.
+    and restore its old entry in the config.
 
-2. Before proposing, check that the new ITS implementation returns the new `interchainTokenDeployer()` and that
-   gateway, gas service, factory, WHBAR, hub address and chain name match the current implementation.
+2. Before proposing, check that the new ITS implementation returns the new `interchainTokenDeployer()`, `tokenManager()`
+   and `tokenHandler()`, and that gateway, gas service, factory, WHBAR, hub address and chain name match the current
+   implementation.
 
-3. Schedule the upgrade.
+3. Schedule the upgrade. The activation time is in UTC and has to leave room for the vote and the timelock.
 
     ```bash
     ts-node evm/governance.js schedule upgrade <activationTime> \
+      -c AxelarServiceGovernance --targetContractName InterchainTokenService --implementation <newImplementation> \
+      --title "Upgrade Hedera ITS to v2.1.2"
+    ```
+
+    Check that the governance target is the ITS proxy, and save the governance calldata for step 6.
+
+4. Vote. An expedited proposal is open for 5 minutes on testnet and 1 day on mainnet, so have the validators ready
+   before submitting it.
+
+    ```bash
+    axelard tx gov vote <proposalId> yes --from validator
+    ```
+
+5. Relay the proposal by hand once it has passed. `governance.js relay` does not support Hedera.
+
+    - Find the message id in the `wasm-contract_called` event of the block that executed the proposal.
+    - Construct the proof on the Hedera `MultisigProver`, with `axelard` (`evm/docs/amplifier-governance.md`) or with
+      the script in `evm/docs/amplifier-its-trusted-chains.md`.
+    - Submit the proof and take the `commandId` from the `MessageApproved` event. Then schedule the upgrade, with the
+      same arguments as in step 3.
+
+    ```bash
+    ts-node evm/gateway.js --action submitProof --multisigSessionId <multisigSessionId>
+
+    ts-node evm/governance.js submit schedule upgrade <commandId> <activationTime> \
       -c AxelarServiceGovernance --targetContractName InterchainTokenService --implementation <newImplementation>
     ```
 
-    `schedule-operator` skips the timelock after the vote, but the ASG operator key must then execute.
+6. Execute the upgrade after the activation time. Anyone can do this.
 
-4. After the vote, follow `evm/docs/amplifier-governance.md`: construct the proof, submit it to the Hedera gateway,
-   then `governance.js submit schedule upgrade <commandId> <activationTime> ...` with the same arguments as step 3.
+    ```bash
+    ts-node evm/governance.js execute -c AxelarServiceGovernance --target <InterchainTokenService> --calldata <calldata>
+    ```
 
-5. After the ETA: `ts-node evm/governance.js execute -c AxelarServiceGovernance --proposal <payload>`
-
-6. Commit the new addresses and salt to `testnet.json` / `mainnet.json`.
+7. Commit the new addresses and salt to `testnet.json` / `mainnet.json`.
 
 ## Checklist
 
@@ -91,7 +124,7 @@ ts-node hedera/fund-whbar.js [user-address] --amount 100 -n $CHAIN
 # Approve factory to spend WHBAR
 ts-node hedera/approve-factory-whbar.js -n $CHAIN
 
-# Create a token on Hedera
+# Create a token on Hedera. The initial supply must be 0
 ts-node evm/interchainTokenFactory.js deploy-interchain-token --name [name] --symbol [symbol] --decimals [decimals] --initialSupply [initial_supply] --minter [minter] --salt [some salt] -n $CHAIN 
 
 
@@ -109,7 +142,7 @@ ts-node evm/its.js mint-token [token-id] [to] [amount]
 ts-node evm/interchainTokenFactory.js deploy-remote-interchain-token [destination_chain] --salt [same salt as above] -n $CHAIN -y
 
 
-# Approve token manager to spend tokens
+# Approve token manager to spend tokens. For a lock/unlock token, approve InterchainTokenService instead
 ts-node evm/its.js approve [token-id] [spender] [amount] 
 
 # Transfer token to remote chain
